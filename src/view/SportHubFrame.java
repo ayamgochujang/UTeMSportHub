@@ -135,13 +135,16 @@ public final class SportHubFrame extends JFrame {
         JButton register=button("Register student",this::register);
         register.setAlignmentX(Component.LEFT_ALIGNMENT);register.setMaximumSize(new Dimension(Integer.MAX_VALUE,42));card.add(register);
         card.add(Box.createVerticalStrut(18));
-        JLabel loginInfo = label(
-        	    "Database-connected sports facility booking system.",
+        JLabel demo = label(
+        	    "<html><b>Demo access</b><br>"
+        	    + "Student: DEMO001 / Student123!<br>"
+        	    + "Admin: admin / Admin123!<br><br>"
+        	    + "Database-connected sports facility booking system.</html>",
         	    MUTED, SMALL
         	);
 
-        	loginInfo.setAlignmentX(Component.LEFT_ALIGNMENT);
-        	card.add(loginInfo);
+        	demo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        	card.add(demo);
         right.add(card);outer.add(right);root(outer);getRootPane().setDefaultButton(signIn);
     }
     private void addLoginField(JPanel card,String caption,JTextField field){
