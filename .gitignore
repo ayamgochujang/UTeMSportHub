@@ -1,0 +1,23 @@
+/bin/
+/target/
+*.class
+.DS_Store
+
+# Build output
+bin/
+target/
+*.class
+
+# macOS
+.DS_Store
+
+# Local configuration
+.env
+.env.*
+*.launch
+*.log
+.classpath
+
+# Database backups
+*.sql
+!schema.sql
