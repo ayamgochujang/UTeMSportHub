@@ -132,6 +132,76 @@ public final class SportController {
         for(Facility f:facilities())result.put(f.name()+" (#"+f.id()+")",(int)bookings().stream().filter(b->b.status()==Booking.Status.CONFIRMED&&slot(b.slotId()).facilityId()==f.id()).count());
         return result;
     }
+    
+    public void ensureUpcomingSlots() {
+
+        Account admin = repo.accounts().stream()
+            .filter(a -> a.role() == Account.Role.ADMIN && a.active())
+            .findFirst()
+            .orElseThrow(() ->
+                new IllegalStateException("Active admin account not found.")
+            );
+
+        int[] hours = {9, 10, 11, 14, 15, 16};
+
+        for (Facility facility : facilities()) {
+
+            if (!facility.active()) {
+                continue;
+            }
+
+            for (int day = 0; day < 7; day++) {
+
+                LocalDate date = today().plusDays(day);
+
+                for (int hour : hours) {
+
+                    LocalTime start = LocalTime.of(hour, 0);
+                    LocalTime end = LocalTime.of(hour + 1, 0);
+
+                    TimeSlot candidate = new TimeSlot(
+                        0, facility.id(), date, start, end, true
+                    );
+
+                    if (!candidate.startsAt().isAfter(now())) {
+                        continue;
+                    }
+
+                    boolean exists = slots().stream().anyMatch(s ->
+                        s.facilityId() == facility.id()
+                        && s.date().equals(date)
+                        && s.start().equals(start)
+                        && s.end().equals(end)
+                    );
+
+                    if (exists) {
+                        continue;
+                    }
+
+                    boolean overlap = slots().stream().anyMatch(s ->
+                        s.active()
+                        && s.facilityId() == facility.id()
+                        && overlaps(s, candidate)
+                    );
+
+                    if (overlap) {
+                        continue;
+                    }
+
+                    saveSlot(
+                        admin,
+                        0,
+                        facility.id(),
+                        date,
+                        start,
+                        end,
+                        true
+                    );
+                }
+            }
+        }
+    }
+    
     public void seedDemo() {
         if (!repo.accounts().isEmpty()) return;
 

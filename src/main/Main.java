@@ -20,6 +20,7 @@ public final class Main {
 
             try {
                 repository.initialize(controller::seedDemo);
+                controller.ensureUpcomingSlots();
             } catch (Exception e) {
                 repository.close();
                 throw e;
